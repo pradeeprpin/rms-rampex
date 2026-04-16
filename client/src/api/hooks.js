@@ -30,7 +30,8 @@ function makeCRUD(key, path) {
 
 export const tmsAPI     = makeCRUD('engagements', '/tms')
 export const clientAPI  = makeCRUD('clients',     '/crm')
-export const employeeAPI= makeCRUD('employees',   '/hr')
+export const employeeAPI   = makeCRUD('employees',   '/hr')
+export const freelancerAPI = makeCRUD('freelancers', '/freelancers')
 export const travelAPI  = makeCRUD('travels',     '/travel')
 
 // TMS stats
@@ -56,7 +57,28 @@ export const useLeaves    = (params) => useQuery({ queryKey: ['leaves', params],
 // Alias for clarity
 export const useMyLeaves  = (params) => useLeaves(params)
 export const usePayroll   = (params) => useQuery({ queryKey: ['payroll', params], queryFn: () => api.get('/hr/payroll/records', { params }).then(r => r.data) })
-export const useSkills    = () => useQuery({ queryKey: ['skills'], queryFn: () => api.get('/hr/skills').then(r => r.data) })
+export const useLeavesList = (params) => useQuery({ queryKey: ['leaves-list', params], queryFn: () => api.get('/hr/leaves/all', { params }).then(r => r.data) })
+export const useEmployeeSkills   = () => useQuery({ queryKey: ['emp-skills'],   queryFn: () => api.get('/hr/meta/skills').then(r => r.data) })
+export const useFreelancerSkills = () => useQuery({ queryKey: ['fl-skills'],    queryFn: () => api.get('/freelancers/meta/skills').then(r => r.data) })
+export const useSkills           = () => useQuery({ queryKey: ['all-skills'],   queryFn: async () => {
+  const [a, b] = await Promise.all([api.get('/hr/meta/skills'), api.get('/freelancers/meta/skills')])
+  return [...new Set([...a.data, ...b.data])]
+}})
+
+export const useFreelancerEngagements = (id) => useQuery({
+  queryKey: ['fl-engagements', id],
+  queryFn: () => api.get(`/freelancers/${id}/engagements`).then(r => r.data),
+  enabled: !!id
+})
+
+export const useAddPerformance = () => {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ empId, data }) => api.post(`/hr/${empId}/performance`, data).then(r => r.data),
+    onSuccess: () => { qc.invalidateQueries(['employees']); toast.success('Review saved!') },
+    onError: e => toast.error(e.response?.data?.message || 'Error')
+  })
+}
 
 export const useUpdateLeave = () => {
   const qc = useQueryClient()

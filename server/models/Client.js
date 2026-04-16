@@ -13,7 +13,7 @@ const clientSchema = new mongoose.Schema({
   gstNumber:   String,
   address:     { street: String, city: String, state: String, pincode: String },
   contacts: [{
-    name:  { type: String, required: true },
+    name:  { type: String },
     email: String,
     phone: String,
     designation: String,

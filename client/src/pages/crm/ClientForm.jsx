@@ -27,10 +27,14 @@ export default function ClientForm() {
   }, [existing])
 
   const onSubmit = async data => {
+    // Only include contact if name is provided
+    const contacts = data['contacts.0.name']
+      ? [{ name: data['contacts.0.name'], email: data['contacts.0.email'], phone: data['contacts.0.phone'], designation: data['contacts.0.designation'], isPrimary: true }]
+      : []
     const payload = {
       name: data.name, type: data.type, gstNumber: data.gstNumber,
       address: { street: data['address.street'], city: data['address.city'], state: data['address.state'], pincode: data['address.pincode'] },
-      contacts: [{ name: data['contacts.0.name'], email: data['contacts.0.email'], phone: data['contacts.0.phone'], designation: data['contacts.0.designation'], isPrimary: true }],
+      contacts,
       pipelineStage: data.pipelineStage, notes: data.notes
     }
     if (isEdit) await update.mutateAsync({ id, data: payload })
@@ -99,8 +103,8 @@ export default function ClientForm() {
         <div className="card p-5">
           <h3 className="section-title mb-4">Primary Contact</h3>
           <div className="grid grid-cols-2 gap-4">
-            <FormField label="Contact Name *" error={errors['contacts.0.name']?.message}>
-              <input className="input" {...register('contacts.0.name', { required: 'Required' })} placeholder="Dr. Ramesh Kumar" />
+            <FormField label="Contact Name">
+              <input className="input" {...register('contacts.0.name')} placeholder="Dr. Ramesh Kumar (optional)" />
             </FormField>
             <FormField label="Designation">
               <input className="input" {...register('contacts.0.designation')} placeholder="HOD CSE" />

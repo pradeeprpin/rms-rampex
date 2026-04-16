@@ -92,7 +92,7 @@ export default function EngagementDetail() {
         </div>
         )}
 
-        {e.trainers?.length > 0 && (
+        {(e.trainerEmployees?.length > 0 || e.trainerFreelancers?.length > 0) && (
           <div className="card p-5">
             <h3 className="section-title mb-4">👨‍🏫 Trainers</h3>
             {e.trainers.map((t, i) => (

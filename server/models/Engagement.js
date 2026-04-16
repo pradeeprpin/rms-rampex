@@ -16,7 +16,9 @@ const engagementSchema = new mongoose.Schema({
   participants:  Number,
   participantList:[{ name: String, email: String, pushed: { type: Boolean, default: false } }],
   attendancePct: Number,
-  trainers:      [{ type: mongoose.Schema.Types.ObjectId, ref: 'Employee' }],
+  // Full-time trainers (Employee) and freelancers (Freelancer)
+  trainerEmployees:  [{ type: mongoose.Schema.Types.ObjectId, ref: 'Employee' }],
+  trainerFreelancers:[{ type: mongoose.Schema.Types.ObjectId, ref: 'Freelancer' }],
   venue:         String,
   financials: {
     billedAmount:      { type: Number, default: 0 },

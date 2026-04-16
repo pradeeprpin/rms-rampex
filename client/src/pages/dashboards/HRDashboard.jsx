@@ -83,11 +83,12 @@ export default function HRDashboard() {
       <div className="card p-5 mt-6">
         <h2 className="section-title mb-4">Quick Actions</h2>
         <div className="flex flex-wrap gap-3">
-          <button onClick={() => navigate('/hr/new')}      className="btn btn-primary">+ Add Employee</button>
+          <button onClick={() => navigate('/employees/new')}      className="btn btn-primary">+ Add Employee</button>
           <button onClick={() => navigate('/hr/leaves')}   className="btn btn-outline">Manage Leaves</button>
-          <button onClick={() => navigate('/hr/payroll')}  className="btn btn-outline">Run Payroll</button>
-          <button onClick={() => navigate('/hr/skills')}   className="btn btn-outline">Skill Matrix</button>
-          <button onClick={() => navigate('/travel')}      className="btn btn-outline">Travel Claims</button>
+          <button onClick={() => navigate('/payroll')}  className="btn btn-outline">Run Payroll</button>
+          <button onClick={() => navigate('/employees')}   className="btn btn-outline">Skill Matrix</button>
+          <button onClick={() => navigate('/travel')}              className="btn btn-outline">Travel Claims</button>
+          <button onClick={() => navigate('/freelancers')} className="btn btn-outline">Trainer Payments</button>
         </div>
       </div>
     </div>

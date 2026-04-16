@@ -19,7 +19,8 @@ app.use('/api/users',   require('./routes/users'));
 app.use('/api/tms',     require('./routes/tms'));
 app.use('/api/finance', require('./routes/finance'));
 app.use('/api/crm',     require('./routes/crm'));
-app.use('/api/hr',      require('./routes/hr'));
+app.use('/api/hr',          require('./routes/hr'));
+app.use('/api/freelancers', require('./routes/freelancers'));
 app.use('/api/travel',  require('./routes/travel'));
 
 // Serve React build in production

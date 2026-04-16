@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
-import { tmsAPI, clientAPI, employeeAPI } from '../../api/hooks'
+import { tmsAPI, clientAPI, employeeAPI, freelancerAPI } from '../../api/hooks'
 import { PageHeader, FormField, Spinner } from '../../components/common'
 
 export default function EngagementForm() {
@@ -11,7 +11,8 @@ export default function EngagementForm() {
   const { register, handleSubmit, reset, watch, formState: { errors } } = useForm()
 
   const { data: clients }   = clientAPI.useList({ limit: 100 })
-  const { data: trainers }  = employeeAPI.useList({ type: 'freelance', status: 'active' })
+  const { data: ftTrainers }   = employeeAPI.useList({ type: 'full_time_trainer', status: 'active' })
+  const { data: flTrainers }   = freelancerAPI.useList({ status: 'active' })
   const { data: existing }  = tmsAPI.useOne(id)
   const createEng = tmsAPI.useCreate()
   const updateEng = tmsAPI.useUpdate()
@@ -26,6 +27,8 @@ export default function EngagementForm() {
       startDate: e.startDate?.slice(0,10), endDate: e.endDate?.slice(0,10),
       trainingDays: e.trainingDays, participants: e.participants,
       venue: e.venue, remarks: e.remarks,
+      trainerEmployees:   e.trainerEmployees?.map(t => t._id || t) || [],
+      trainerFreelancers: e.trainerFreelancers?.map(t => t._id || t) || [],
       'financials.billedAmount':    e.financials?.billedAmount,
       'financials.clientPayStatus': e.financials?.clientPayStatus,
       'financials.trainerFee':      e.financials?.trainerFee,
@@ -38,6 +41,8 @@ export default function EngagementForm() {
   const onSubmit = async data => {
     const payload = {
       ...data,
+      trainerEmployees:   Array.isArray(data.trainerEmployees)   ? data.trainerEmployees   : data.trainerEmployees   ? [data.trainerEmployees]   : [],
+      trainerFreelancers: Array.isArray(data.trainerFreelancers) ? data.trainerFreelancers : data.trainerFreelancers ? [data.trainerFreelancers] : [],
       financials: {
         billedAmount:    Number(data['financials.billedAmount'] || 0),
         clientPayStatus: data['financials.clientPayStatus'],
@@ -115,6 +120,33 @@ export default function EngagementForm() {
                 <input className="input" {...register('venue')} placeholder="e.g. IIT Madras Campus, Chennai" />
               </FormField>
             </div>
+          </div>
+        </div>
+
+        {/* Resource Management */}
+        <div className="card p-5">
+          <h3 className="section-title mb-4">Assign Trainers</h3>
+          <div className="grid grid-cols-2 gap-4">
+            <FormField label="Full-Time Trainer(s)">
+              <select className="select" multiple {...register('trainerEmployees')} style={{height:'120px'}}>
+                {ftTrainers?.map(t => (
+                  <option key={t._id} value={t._id}>
+                    {t.name} {t.skills?.length ? `(${t.skills.slice(0,2).join(', ')})` : ''}
+                  </option>
+                ))}
+              </select>
+              <p className="text-xs text-gray-400 mt-1">Hold Ctrl/Cmd for multiple</p>
+            </FormField>
+            <FormField label="Freelance Trainer(s)">
+              <select className="select" multiple {...register('trainerFreelancers')} style={{height:'120px'}}>
+                {flTrainers?.map(t => (
+                  <option key={t._id} value={t._id}>
+                    {t.name} {t.skills?.length ? `(${t.skills.slice(0,2).join(', ')})` : ''}
+                  </option>
+                ))}
+              </select>
+              <p className="text-xs text-gray-400 mt-1">Hold Ctrl/Cmd for multiple</p>
+            </FormField>
           </div>
         </div>
 
