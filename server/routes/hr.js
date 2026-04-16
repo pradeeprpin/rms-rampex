@@ -57,11 +57,22 @@ router.delete('/:id', protect, authorize('admin'), async (req, res) => {
 });
 
 /* ---- LEAVES ---- */
-router.get('/leaves/all', protect, authorize('admin','hr'), async (req, res) => {
-  const { status } = req.query;
-  const filter = status ? { status } : {};
-  const leaves = await Leave.find(filter).populate('employee','name employeeId').populate('approvedBy','name').sort('-createdAt');
-  res.json(leaves);
+// Admin/HR: get all leaves; Trainer/BDM: get own leaves only
+router.get('/leaves/all', protect, async (req, res) => {
+  try {
+    const { status } = req.query;
+    let filter = status ? { status } : {};
+    // Non-admin/hr roles only see their own
+    if (!['admin','hr'].includes(req.user.role)) {
+      if (!req.user.employeeRef) return res.json([]);
+      filter.employee = req.user.employeeRef;
+    }
+    const leaves = await Leave.find(filter)
+      .populate('employee','name employeeId')
+      .populate('approvedBy','name')
+      .sort('-createdAt');
+    res.json(leaves);
+  } catch (err) { res.status(500).json({ message: err.message }); }
 });
 
 router.get('/:id/leaves', protect, async (req, res) => {
@@ -69,9 +80,16 @@ router.get('/:id/leaves', protect, async (req, res) => {
   res.json(leaves);
 });
 
+// Any logged-in user can apply leave (employee field required in body)
 router.post('/leaves', protect, async (req, res) => {
   try {
-    const leave = await Leave.create(req.body);
+    // If trainer/bdm and no employee field, use their own employeeRef
+    const body = { ...req.body };
+    if (!body.employee && req.user.employeeRef) {
+      body.employee = req.user.employeeRef;
+    }
+    if (!body.employee) return res.status(400).json({ message: 'Employee reference required' });
+    const leave = await Leave.create(body);
     res.status(201).json(leave);
   } catch (err) { res.status(400).json({ message: err.message }); }
 });

@@ -53,6 +53,8 @@ export const useAddTransaction = () => {
 
 // HR
 export const useLeaves    = (params) => useQuery({ queryKey: ['leaves', params], queryFn: () => api.get('/hr/leaves/all', { params }).then(r => r.data) })
+// Alias for clarity
+export const useMyLeaves  = (params) => useLeaves(params)
 export const usePayroll   = (params) => useQuery({ queryKey: ['payroll', params], queryFn: () => api.get('/hr/payroll/records', { params }).then(r => r.data) })
 export const useSkills    = () => useQuery({ queryKey: ['skills'], queryFn: () => api.get('/hr/skills').then(r => r.data) })
 

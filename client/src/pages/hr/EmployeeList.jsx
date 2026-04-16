@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { employeeAPI } from '../../api/hooks'
 import { PageHeader, Badge, SearchInput, Avatar, Spinner } from '../../components/common'
@@ -8,6 +8,12 @@ import { Plus } from 'lucide-react'
 export default function EmployeeList() {
   const navigate = useNavigate()
   const { user } = useAuth()
+  // Trainers go straight to their own profile
+  React.useEffect(() => {
+    if (user?.role === 'trainer' && user?.employeeRef) {
+      navigate(`/hr/${user.employeeRef}`, { replace: true })
+    }
+  }, [user])
   const [search, setSearch] = useState('')
   const [type,   setType]   = useState('all')
   const [status, setStatus] = useState('all')

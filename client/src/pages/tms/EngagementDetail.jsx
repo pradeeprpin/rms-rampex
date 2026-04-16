@@ -17,6 +17,7 @@ export default function EngagementDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { user } = useAuth()
+  const isTrainer = user?.role === 'trainer'
   const { data: e, isLoading } = tmsAPI.useOne(id)
 
   if (isLoading) return <div className="flex justify-center py-16"><Spinner /></div>
@@ -65,6 +66,7 @@ export default function EngagementDetail() {
           </div>
         </div>
 
+        {!isTrainer && (
         <div className="card p-5">
           <h3 className="section-title mb-4">💰 Financials</h3>
           <div className="grid grid-cols-2 gap-3 text-sm">
@@ -88,6 +90,7 @@ export default function EngagementDetail() {
             </div>
           </div>
         </div>
+        )}
 
         {e.trainers?.length > 0 && (
           <div className="card p-5">

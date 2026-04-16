@@ -18,6 +18,8 @@ export default function EmployeeDetail() {
   const navigate = useNavigate()
   const { user } = useAuth()
   const [tab, setTab] = useState('overview')
+  const canEdit = ['admin','hr'].includes(user?.role)
+  const isSelf  = user?.employeeRef === id || user?.employeeRef?.toString() === id
   const { data: emp, isLoading } = employeeAPI.useOne(id)
 
   if (isLoading) return <div className="flex justify-center py-16"><Spinner /></div>
@@ -35,7 +37,7 @@ export default function EmployeeDetail() {
         actions={
           <div className="flex gap-2">
             <button className="btn btn-outline" onClick={() => navigate('/hr')}>← Back</button>
-            {['admin','hr'].includes(user?.role) &&
+            {canEdit &&
               <button className="btn btn-primary" onClick={() => navigate(`/hr/${id}/edit`)}>Edit</button>}
           </div>
         }
@@ -74,7 +76,7 @@ export default function EmployeeDetail() {
             </div>
           </div>
 
-          {emp.type === 'permanent' && (
+          {emp.type === 'permanent' && (canEdit || isSelf) && (
             <div className="card p-5">
               <h3 className="section-title mb-4">Salary Breakdown</h3>
               <div className="space-y-3">

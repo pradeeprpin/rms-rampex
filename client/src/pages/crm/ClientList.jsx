@@ -28,6 +28,7 @@ export default function ClientList() {
         actions={
           ['admin','bdm','hr'].includes(user?.role) &&
           <button className="btn btn-primary" onClick={() => navigate('/crm/new')}><Plus size={16}/>Add Client</button>
+
         }
       />
 
@@ -99,6 +100,7 @@ export default function ClientList() {
                     <td className="table-td" onClick={e => e.stopPropagation()}>
                       {['admin','bdm','hr'].includes(user?.role) &&
                         <button className="btn btn-ghost btn-sm" onClick={() => navigate(`/crm/${c._id}/edit`)}>Edit</button>}
+                      {user?.role === 'finance' && <span className="text-xs text-gray-400">View only</span>}
                     </td>
                   </tr>
                 )

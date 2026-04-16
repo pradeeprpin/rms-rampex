@@ -3,15 +3,16 @@ const router = express.Router();
 const Engagement = require('../models/Engagement');
 const { protect, authorize } = require('../middleware/auth');
 
-// GET all engagements
+// GET all engagements — role-aware
 router.get('/', protect, async (req, res) => {
   try {
     const { status, client } = req.query;
     const filter = {};
     if (status) filter.status = status;
     if (client) filter.client = client;
-    // Trainers only see their own
-    if (req.user.role === 'trainer' && req.user.employeeRef) {
+    // Trainers only see their own assigned engagements
+    if (req.user.role === 'trainer') {
+      if (!req.user.employeeRef) return res.json([]);
       filter.trainers = req.user.employeeRef;
     }
     const engagements = await Engagement.find(filter)

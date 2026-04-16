@@ -7,8 +7,11 @@ router.get('/', protect, async (req, res) => {
   const { status, month } = req.query;
   const filter = {};
   if (status) filter.status = status;
-  if (month)  filter.month = month;
-  if (req.user.role === 'bdm' && req.user.employeeRef) filter.employee = req.user.employeeRef;
+  if (month)  filter.month  = month;
+  // BDMs only see their own; admin/hr/finance see all
+  if (req.user.role === 'bdm' && req.user.employeeRef) {
+    filter.employee = req.user.employeeRef;
+  }
   const travels = await Travel.find(filter)
     .populate('employee','name employeeId')
     .populate('client','name')

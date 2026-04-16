@@ -12,6 +12,7 @@ export default function EngagementList() {
   const { user } = useAuth()
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
+  const isTrainer = user?.role === 'trainer'
 
   const { data: engagements, isLoading } = tmsAPI.useList(statusFilter !== 'all' ? { status: statusFilter } : {})
 
@@ -69,8 +70,8 @@ export default function EngagementList() {
                   <th className="table-th">Dates</th>
                   <th className="table-th">Participants</th>
                   <th className="table-th">Status</th>
-                  <th className="table-th">Billed</th>
-                  <th className="table-th">Net Profit</th>
+                  {!isTrainer && <th className="table-th">Billed</th>}
+                  {!isTrainer && <th className="table-th">Net Profit</th>}
                   <th className="table-th">Actions</th>
                 </tr>
               </thead>
@@ -86,12 +87,14 @@ export default function EngagementList() {
                     </td>
                     <td className="table-td text-center">{e.participants || '—'}</td>
                     <td className="table-td"><Badge status={e.status} /></td>
-                    <td className="table-td font-mono text-sm">{formatCurrency(e.financials?.billedAmount)}</td>
-                    <td className="table-td font-mono text-sm">
-                      <span className={e.netProfit >= 0 ? 'text-accent-green' : 'text-accent-red'}>
-                        {formatCurrency(e.netProfit)}
-                      </span>
-                    </td>
+                    {!isTrainer && <td className="table-td font-mono text-sm">{formatCurrency(e.financials?.billedAmount)}</td>}
+                    {!isTrainer && (
+                      <td className="table-td font-mono text-sm">
+                        <span className={e.netProfit >= 0 ? 'text-accent-green' : 'text-accent-red'}>
+                          {formatCurrency(e.netProfit)}
+                        </span>
+                      </td>
+                    )}
                     <td className="table-td" onClick={ev => ev.stopPropagation()}>
                       {['admin','hr'].includes(user?.role) &&
                         <button className="btn btn-ghost btn-sm" onClick={() => navigate(`/tms/${e._id}/edit`)}>Edit</button>}

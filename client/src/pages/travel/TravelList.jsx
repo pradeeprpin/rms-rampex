@@ -24,6 +24,7 @@ export default function TravelList() {
   ) || []
 
   const canApprove = ['admin','hr','finance'].includes(user?.role)
+  const canSubmit  = ['admin','hr','finance','bdm'].includes(user?.role)
 
   return (
     <div>
